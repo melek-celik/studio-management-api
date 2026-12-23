@@ -42,6 +42,31 @@ public class SessionService(IStudioRepository repository, StudioClock clock)
         return ToDto(session);
     }
 
+    public void Delete(int id)
+    {
+        if (repository.GetSession(id) is null) throw new KeyNotFoundException("Oturum bulunamadı.");
+        repository.DeleteSession(id);
+    }
+
+    public IReadOnlyList<RegistrationDto> GetRegistrations()
+    {
+        var sessions = repository.GetSessions().Select(ToDto).ToDictionary(x => x.Id);
+        var members = repository.GetMembers().ToDictionary(x => x.Id);
+        return repository.GetRegistrations().Select(x => ToRegistrationDto(x, members[x.MemberId].Name, sessions[x.SessionId])).ToArray();
+    }
+
+    public RegistrationDto Register(RegistrationRequest request)
+    {
+        var member = repository.GetMember(request.MemberId) ?? throw new KeyNotFoundException("Üye bulunamadı.");
+        var session = GetById(request.SessionId);
+        return ToRegistrationDto(repository.AddRegistration(member.Id, session.Id, request.WaitlistOnly), member.Name, session);
+    }
+
+    public void Unregister(int sessionId, int memberId) => repository.RemoveRegistration(memberId, sessionId);
+
+    private static RegistrationDto ToRegistrationDto(Registration r, string member, SessionDto s) =>
+        new(r.MemberId, member, s.Id, s.Date, s.Time, s.Lesson, s.Room, r.Status);
+
     private Session ValidateAndMap(int id, SessionRequest request)
     {
         if (request.Date is null || request.Date == DateOnly.MinValue)
@@ -54,6 +79,8 @@ public class SessionService(IStudioRepository repository, StudioClock clock)
             throw new ValidationException("Seçilen salon mevcut değil.");
         if (repository.GetTrainer(request.TrainerId) is null)
             throw new ValidationException("Seçilen eğitmen mevcut değil.");
+        if (repository.GetSessions(request.Date.Value, request.RoomId).Any(x => x.Id != id && x.Time == time))
+            throw new ConflictException("Bu salonda aynı tarih ve saatte başka bir oturum var.");
         return new Session(id, request.Date.Value, time, request.LessonTypeId, request.RoomId, request.TrainerId);
     }
 

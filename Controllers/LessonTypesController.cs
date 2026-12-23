@@ -13,4 +13,21 @@ public class LessonTypesController(CatalogService service) : ControllerBase
     {
         return Ok(service.GetLessonTypes());
     }
+
+    [HttpPost]
+    public ActionResult<LookupDto> Create(NamedRequest request)
+    {
+        var lessonType = service.AddLessonType(request);
+        return Created($"/api/lesson-types/{lessonType.Id}", lessonType);
+    }
+
+    [HttpPut("{id:int}")]
+    public ActionResult<LookupDto> Update(int id, NamedRequest request) => Ok(service.UpdateLessonType(id, request));
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        service.DeleteLessonType(id);
+        return NoContent();
+    }
 }

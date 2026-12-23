@@ -4,4 +4,6 @@ public record MembershipDue(
     int MemberId,
     string Period,
     decimal Amount,
-    bool IsPaid);
+    bool IsPaid,
+    DateOnly? DueDate = null,
+    DateOnly? PaidAt = null);

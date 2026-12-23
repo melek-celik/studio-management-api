@@ -72,10 +72,11 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<MemberService>();
+builder.Services.AddScoped<OperationsService>();
 
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("React", policy =>
-    policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT").WithHeaders("Content-Type")));
+    policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT", "DELETE").WithHeaders("Content-Type")));
 
 var app = builder.Build();
 if (provider == "Postgres")

@@ -2,4 +2,5 @@ namespace StudioManagement.Models;
 
 public record Room(
     int Id,
-    string Name);
+    string Name,
+    int Capacity = 10);

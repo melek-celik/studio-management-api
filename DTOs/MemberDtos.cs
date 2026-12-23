@@ -19,7 +19,9 @@ public record MembershipDueDto(
     decimal Amount,
     bool IsPaid,
     bool IsRecorded,
-    string Currency);
+    string Currency,
+    DateOnly? DueDate,
+    DateOnly? PaidAt);
 
 public class MemberRequest
 {
@@ -48,4 +50,6 @@ public class MembershipDueRequest
     public decimal? Amount { get; set; }
     [Required(ErrorMessage = "Ödeme durumu (isPaid) zorunludur.")]
     public bool? IsPaid { get; set; }
+    // İsteğe bağlı son ödeme tarihi; boşsa dönemin ilk günü.
+    public DateOnly? DueDate { get; set; }
 }
