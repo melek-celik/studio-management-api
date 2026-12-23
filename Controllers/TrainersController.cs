@@ -33,6 +33,9 @@ public class TrainersController(CatalogService service) : ControllerBase
         return Created($"/api/trainers/{trainer.Id}", trainer);
     }
 
+    [HttpPut("{id:int}")]
+    public ActionResult<LookupDto> Update(int id, NamedRequest request) => Ok(service.UpdateTrainer(id, request));
+
     [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {

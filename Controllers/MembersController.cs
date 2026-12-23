@@ -69,6 +69,16 @@ public class MembersController(MemberService service) : ControllerBase
         return Ok(service.UpdateDue(id, period, request));
     }
 
+    [HttpGet("{id:int}/dues")]
+    public ActionResult<IReadOnlyList<MembershipDueDto>> GetDues(int id) => Ok(service.GetMemberDues(id));
+
+    [HttpDelete("{id:int}/dues/{period}")]
+    public IActionResult DeleteDue(int id, string period)
+    {
+        service.DeleteDue(id, period);
+        return NoContent();
+    }
+
     [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {

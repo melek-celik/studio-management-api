@@ -21,6 +21,9 @@ public class LessonTypesController(CatalogService service) : ControllerBase
         return Created($"/api/lesson-types/{lessonType.Id}", lessonType);
     }
 
+    [HttpPut("{id:int}")]
+    public ActionResult<LookupDto> Update(int id, NamedRequest request) => Ok(service.UpdateLessonType(id, request));
+
     [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {
