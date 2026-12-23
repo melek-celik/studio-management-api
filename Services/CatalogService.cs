@@ -5,10 +5,10 @@ namespace StudioManagement.Services;
 
 public class CatalogService(IStudioRepository repository)
 {
-    public IReadOnlyList<LookupDto> GetRooms()
+    public IReadOnlyList<RoomDto> GetRooms()
     {
         return repository.GetRooms()
-            .Select(x => new LookupDto(x.Id, x.Name))
+            .Select(x => new RoomDto(x.Id, x.Name, x.Capacity))
             .ToArray();
     }
 
@@ -40,19 +40,48 @@ public class CatalogService(IStudioRepository repository)
         return GetTrainerFee(id);
     }
 
-    public LookupDto AddRoom(NamedRequest request)
+    public RoomDto AddRoom(RoomRequest request)
     {
         var name = InputRules.Label(request.Name, "Salon adı");
         if (repository.GetRooms().Any(x => SameName(x.Name, name))) throw new ConflictException("Bu isimde bir salon zaten var.");
-        var room = repository.AddRoom(name);
-        return new LookupDto(room.Id, room.Name);
+        var room = repository.AddRoom(name, request.Capacity);
+        return new RoomDto(room.Id, room.Name, room.Capacity);
+    }
+
+    public RoomDto UpdateRoom(int id, RoomRequest request)
+    {
+        if (repository.GetRoom(id) is null) throw new KeyNotFoundException("Salon bulunamadı.");
+        var name = InputRules.Label(request.Name, "Salon adı");
+        if (repository.GetRooms().Any(x => x.Id != id && SameName(x.Name, name))) throw new ConflictException("Bu isimde bir salon zaten var.");
+        repository.UpdateRoom(new(id, name, request.Capacity));
+        return new RoomDto(id, name, request.Capacity);
+    }
+
+    public LookupDto UpdateTrainer(int id, NamedRequest request)
+    {
+        if (repository.GetTrainer(id) is null) throw new KeyNotFoundException("Eğitmen bulunamadı.");
+        var name = InputRules.PersonName(request.Name, "Eğitmen adı");
+        if (repository.GetTrainers().Any(x => x.Id != id && SameName(x.Name, name))) throw new ConflictException("Bu isimde bir eğitmen zaten var.");
+        repository.RenameTrainer(id, name);
+        return new LookupDto(id, name);
+    }
+
+    public LookupDto UpdateLessonType(int id, NamedRequest request)
+    {
+        if (repository.GetLessonType(id) is null) throw new KeyNotFoundException("Ders türü bulunamadı.");
+        var name = InputRules.Label(request.Name, "Ders türü adı");
+        if (repository.GetLessonTypes().Any(x => x.Id != id && SameName(x.Name, name))) throw new ConflictException("Bu isimde bir ders türü zaten var.");
+        repository.RenameLessonType(id, name);
+        return new LookupDto(id, name);
     }
 
     public void DeleteRoom(int id)
     {
         if (repository.GetRoom(id) is null) throw new KeyNotFoundException("Salon bulunamadı.");
         if (repository.GetSessions().Any(x => x.RoomId == id))
-            throw new ConflictException("Bu salonda planlanmış oturumlar var; önce oturumları silin.");
+            throw new ConflictException("Bu salonda planlanmış oturumlar var; önce oturumları başka salona taşıyın veya silin.");
+        if (repository.GetEquipment().Any(x => x.RoomId == id))
+            throw new ConflictException("Bu salonda kayıtlı ekipman var; önce ekipmanı başka salona taşıyın veya silin.");
         repository.DeleteRoom(id);
     }
 

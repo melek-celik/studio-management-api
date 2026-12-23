@@ -7,8 +7,8 @@ public static class InputRules
 {
     // Kişi adı: yalnızca harf; kelimeler boşluk, kesme işareti, nokta veya tire ile ayrılabilir. Rakam yok.
     private static readonly Regex PersonPattern = new(@"^\p{L}+(?:[ '’.\-]+\p{L}+)*$", RegexOptions.CultureInvariant);
-    // Salon / ders türü adı: harf ve rakam serbest ("Salon 1"), ama en az bir harf olmalı.
-    private static readonly Regex LabelPattern = new(@"^(?=.*\p{L})[\p{L}\d]+(?:[ '’.&/\-]+[\p{L}\d]+)*$", RegexOptions.CultureInvariant);
+    // Salon / ders türü adı: yalnızca harf; boşluk, nokta, "&", "/" ve tire ile ayrılabilir. Rakam yok.
+    private static readonly Regex LabelPattern = new(@"^\p{L}+(?:[ '’.&/\-]+\p{L}+)*$", RegexOptions.CultureInvariant);
 
     public static decimal Money(decimal? value, string field)
     {
@@ -33,7 +33,7 @@ public static class InputRules
         if (text.Length < 2 || text.Length > 100)
             throw new ValidationException($"{field} boş olamaz; 2-100 karakter olmalıdır.");
         if (!LabelPattern.IsMatch(text))
-            throw new ValidationException($"{field} yalnızca harf, rakam ve boşluk içerebilir; en az bir harf içermelidir.");
+            throw new ValidationException($"{field} yalnızca harf içermelidir; rakam ve özel karakter kullanılamaz.");
         return text;
     }
 }
