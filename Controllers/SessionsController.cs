@@ -36,4 +36,11 @@ public class SessionsController(SessionService service) : ControllerBase
     {
         return Ok(service.Update(id, request));
     }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        service.Delete(id);
+        return NoContent();
+    }
 }

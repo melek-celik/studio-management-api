@@ -42,6 +42,12 @@ public class SessionService(IStudioRepository repository, StudioClock clock)
         return ToDto(session);
     }
 
+    public void Delete(int id)
+    {
+        if (repository.GetSession(id) is null) throw new KeyNotFoundException("Oturum bulunamadı.");
+        repository.DeleteSession(id);
+    }
+
     private Session ValidateAndMap(int id, SessionRequest request)
     {
         if (request.Date is null || request.Date == DateOnly.MinValue)

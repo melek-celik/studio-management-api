@@ -22,11 +22,25 @@ public class PostgresStudioRepository(NpgsqlDataSource dataSource) : IStudioRepo
 
     public IReadOnlyList<Room> GetRooms() => Query("SELECT id, name FROM studio.rooms ORDER BY id",
         row => new Room(row.GetInt32(0), row.GetString(1)));
+    public Room? GetRoom(int id) => Query("SELECT id, name FROM studio.rooms WHERE id = @id",
+        row => new Room(row.GetInt32(0), row.GetString(1)), ("id", id)).SingleOrDefault();
+    public Room AddRoom(string name) => Query("INSERT INTO studio.rooms (name) VALUES (@name) RETURNING id, name",
+        row => new Room(row.GetInt32(0), row.GetString(1)), ("name", name)).Single();
+    public void DeleteRoom(int id) => Update("DELETE FROM studio.rooms WHERE id = @id", ("id", id));
     public IReadOnlyList<Trainer> GetTrainers() => Query("SELECT id, name, hourly_fee FROM studio.trainers ORDER BY id", ReadTrainer);
     public Trainer? GetTrainer(int id) => Query("SELECT id, name, hourly_fee FROM studio.trainers WHERE id = @id",
         ReadTrainer, ("id", id)).SingleOrDefault();
     public void UpdateTrainer(Trainer trainer) => Update("UPDATE studio.trainers SET hourly_fee = @fee WHERE id = @id",
         ("fee", trainer.HourlyFee), ("id", trainer.Id));
+    public Trainer AddTrainer(string name, decimal hourlyFee) => Query(
+        "INSERT INTO studio.trainers (name, hourly_fee) VALUES (@name, @fee) RETURNING id, name, hourly_fee",
+        ReadTrainer, ("name", name), ("fee", hourlyFee)).Single();
+    public void DeleteTrainer(int id) => Update("DELETE FROM studio.trainers WHERE id = @id", ("id", id));
+    public LessonType? GetLessonType(int id) => Query("SELECT id, name FROM studio.lesson_types WHERE id = @id",
+        row => new LessonType(row.GetInt32(0), row.GetString(1)), ("id", id)).SingleOrDefault();
+    public LessonType AddLessonType(string name) => Query("INSERT INTO studio.lesson_types (name) VALUES (@name) RETURNING id, name",
+        row => new LessonType(row.GetInt32(0), row.GetString(1)), ("name", name)).Single();
+    public void DeleteLessonType(int id) => Update("DELETE FROM studio.lesson_types WHERE id = @id", ("id", id));
     public IReadOnlyList<LessonType> GetLessonTypes() => Query("SELECT id, name FROM studio.lesson_types ORDER BY id",
         row => new LessonType(row.GetInt32(0), row.GetString(1)));
 
@@ -54,6 +68,8 @@ public class PostgresStudioRepository(NpgsqlDataSource dataSource) : IStudioRepo
         """, ("date", session.Date), ("time", session.Time), ("lesson", session.LessonTypeId),
         ("room", session.RoomId), ("trainer", session.TrainerId), ("id", session.Id));
 
+    public void DeleteSession(int id) => Update("DELETE FROM studio.sessions WHERE id = @id", ("id", id));
+
     public IReadOnlyList<Member> GetMembers() => Query("SELECT id, name, monthly_fee FROM studio.members ORDER BY id", ReadMember);
     public Member? GetMember(int id) => Query("SELECT id, name, monthly_fee FROM studio.members WHERE id = @id",
         ReadMember, ("id", id)).SingleOrDefault();
@@ -65,6 +81,23 @@ public class PostgresStudioRepository(NpgsqlDataSource dataSource) : IStudioRepo
         ("name", name), ("id", id));
     public void UpdateMonthlyFee(int id, decimal amount) => Update("UPDATE studio.members SET monthly_fee = @amount WHERE id = @id",
         ("amount", amount), ("id", id));
+
+    // Üye silinince önce aidat ve ders kayıtları, sonra üye aynı transaction içinde silinir.
+    public void DeleteMember(int id)
+    {
+        using var connection = dataSource.OpenConnection();
+        using var transaction = connection.BeginTransaction();
+        foreach (var sql in new[] { "DELETE FROM studio.membership_dues WHERE member_id = @id", "DELETE FROM studio.enrollments WHERE member_id = @id" })
+        {
+            using var child = new NpgsqlCommand(sql, connection, transaction);
+            child.Parameters.AddWithValue("id", id);
+            child.ExecuteNonQuery();
+        }
+        using var member = new NpgsqlCommand("DELETE FROM studio.members WHERE id = @id", connection, transaction);
+        member.Parameters.AddWithValue("id", id);
+        if (member.ExecuteNonQuery() == 0) throw new KeyNotFoundException("Üye bulunamadı.");
+        transaction.Commit();
+    }
 
     public IReadOnlyList<Enrollment> GetEnrollments(int memberId) => Query("""
         SELECT member_id, lesson_type_id FROM studio.enrollments WHERE member_id = @id ORDER BY lesson_type_id

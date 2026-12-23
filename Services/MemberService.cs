@@ -19,6 +19,12 @@ public class MemberService(IStudioRepository repository)
         return GetById(id);
     }
 
+    public void Delete(int id)
+    {
+        FindMember(id);
+        repository.DeleteMember(id);
+    }
+
     public MemberLessonsDto GetLessons(int id)
     {
         FindMember(id);
@@ -72,13 +78,7 @@ public class MemberService(IStudioRepository repository)
     private Member FindMember(int id) => repository.GetMember(id) ?? throw new KeyNotFoundException("Üye bulunamadı.");
     private static MemberDto ToDto(Member member) => new(member.Id, member.Name);
 
-    private static string ValidateName(string? name)
-    {
-        var trimmed = name?.Trim() ?? "";
-        if (trimmed.Length < 2 || trimmed.Length > 100)
-            throw new ValidationException("Üye adı boş olamaz; 2-100 karakter olmalıdır.");
-        return trimmed;
-    }
+    private static string ValidateName(string? name) => InputRules.PersonName(name, "Üye adı");
 
     private static void ValidatePeriod(string period)
     {

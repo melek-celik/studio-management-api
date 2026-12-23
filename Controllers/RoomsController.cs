@@ -13,4 +13,18 @@ public class RoomsController(CatalogService service) : ControllerBase
     {
         return Ok(service.GetRooms());
     }
+
+    [HttpPost]
+    public ActionResult<LookupDto> Create(NamedRequest request)
+    {
+        var room = service.AddRoom(request);
+        return Created($"/api/rooms/{room.Id}", room);
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        service.DeleteRoom(id);
+        return NoContent();
+    }
 }

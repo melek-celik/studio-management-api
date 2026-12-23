@@ -25,4 +25,18 @@ public class TrainersController(CatalogService service) : ControllerBase
     {
         return Ok(service.UpdateTrainerFee(id, request));
     }
+
+    [HttpPost]
+    public ActionResult<LookupDto> Create(TrainerRequest request)
+    {
+        var trainer = service.AddTrainer(request);
+        return Created($"/api/trainers/{trainer.Id}", trainer);
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        service.DeleteTrainer(id);
+        return NoContent();
+    }
 }

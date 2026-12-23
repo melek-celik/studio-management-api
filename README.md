@@ -32,7 +32,7 @@ Swagger'da `GET /api/dashboard/summary` → **Try it out** → **Execute** →
 **Response body** alanını okuyun:
 
 ```json
-{"rooms":3,"members":12,"trainers":4}
+{"rooms":3,"members":16,"trainers":4}
 ```
 
 1. `Controllers/DashboardController.cs` → `GetSummary()`: HTTP isteğini alır,
@@ -68,8 +68,8 @@ servisler `Scoped` olduğu için her istekte oluşturulur. Üye ekleyince özeti
 
 ```json
 [
-  {"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"},
-  {"id":2,"time":"18.00","lesson":"Mat Pilates","room":"Salon 2","trainer":"Deniz"}
+  {"id":1,"time":"17.00","lesson":"Reformer Pilates","room":"Reformer Salonu","trainer":"Ece"},
+  {"id":2,"time":"18.00","lesson":"Denge & Core","room":"Denge Salonu","trainer":"Deniz"}
 ]
 ```
 
@@ -87,17 +87,17 @@ Tablodaki JSON yanıt örneğidir; listeler kısaltılmıştır. `{id}` sayıdı
 
 | UI ekranı | HTTP metodu / route | Service metodu | Örnek yanıt JSON |
 |---|---|---|---|
-| HomePage kartları | GET `/api/dashboard/summary` | DashboardService.GetSummary | `{"rooms":3,"members":12,"trainers":4}` |
-| ScheduleTable | GET `/api/sessions/today` | SessionService.GetToday | `[{"id":1,"time":"17.00","lesson":"Reformer","room":"Salon 1","trainer":"Ece"}]` |
-| Salonlar / oturum seçimi | GET `/api/rooms` | CatalogService.GetRooms | `[{"id":1,"name":"Salon 1"}]` |
+| HomePage kartları | GET `/api/dashboard/summary` | DashboardService.GetSummary | `{"rooms":3,"members":16,"trainers":4}` |
+| ScheduleTable | GET `/api/sessions/today` | SessionService.GetToday | `[{"id":1,"time":"17.00","lesson":"Reformer Pilates","room":"Reformer Salonu","trainer":"Ece"}]` |
+| Salonlar / oturum seçimi | GET `/api/rooms` | CatalogService.GetRooms | `[{"id":1,"name":"Reformer Salonu"}]` |
 | Eğitmenler / oturum seçimi | GET `/api/trainers` | CatalogService.GetTrainers | `[{"id":1,"name":"Ece"}]` |
 | Eğitmen ücreti | GET / PUT `/api/trainers/{id}/fee` | CatalogService.GetTrainerFee / UpdateTrainerFee | `{"trainerId":1,"hourlyFee":600,"currency":"TRY"}` |
-| Ders türü seçimi | GET `/api/lesson-types` | CatalogService.GetLessonTypes | `[{"id":1,"name":"Reformer"}]` |
-| Ders Programı | GET `/api/sessions?date=2026-12-03&roomId=1` | SessionService.GetSessions | `[{"id":1,"date":"2026-12-03","time":"17.00","lessonTypeId":1,"lesson":"Reformer","roomId":1,"room":"Salon 1","trainerId":1,"trainer":"Ece"}]` |
-| Oturum detayı / kaydet | GET / PUT `/api/sessions/{id}`, POST `/api/sessions` | SessionService.GetById / Update / Create | `{"id":5,"date":"2026-12-03","time":"19.00","lessonTypeId":1,"lesson":"Reformer","roomId":1,"room":"Salon 1","trainerId":1,"trainer":"Ece"}` |
-| Üyeler | GET `/api/members` | MemberService.GetMembers | `[{"id":1,"name":"Örnek Üye 01"}]` |
-| Üye detayı / kaydet | GET / PUT `/api/members/{id}`, POST `/api/members` | MemberService.GetById / Update / Create | `{"id":13,"name":"Kurgusal Üye"}` |
-| Üyenin dersleri | GET / PUT `/api/members/{id}/lessons` | MemberService.GetLessons / UpdateLessons | `{"memberId":1,"lessons":[{"id":1,"name":"Reformer"}]}` |
+| Ders türü seçimi | GET `/api/lesson-types` | CatalogService.GetLessonTypes | `[{"id":1,"name":"Reformer Pilates"}]` |
+| Ders Programı | GET `/api/sessions?date=2026-12-03&roomId=1` | SessionService.GetSessions | `[{"id":1,"date":"2026-12-03","time":"17.00","lessonTypeId":1,"lesson":"Reformer Pilates","roomId":1,"room":"Reformer Salonu","trainerId":1,"trainer":"Ece"}]` |
+| Oturum detayı / kaydet | GET / PUT `/api/sessions/{id}`, POST `/api/sessions` | SessionService.GetById / Update / Create | `{"id":5,"date":"2026-12-03","time":"19.00","lessonTypeId":1,"lesson":"Reformer Pilates","roomId":1,"room":"Reformer Salonu","trainerId":1,"trainer":"Ece"}` |
+| Üyeler | GET `/api/members` | MemberService.GetMembers | `[{"id":1,"name":"Ada Yılmaz"}]` |
+| Üye detayı / kaydet | GET / PUT `/api/members/{id}`, POST `/api/members` | MemberService.GetById / Update / Create | `{"id":17,"name":"Kurgusal Üye"}` |
+| Üyenin dersleri | GET / PUT `/api/members/{id}/lessons` | MemberService.GetLessons / UpdateLessons | `{"memberId":1,"lessons":[{"id":1,"name":"Reformer Pilates"}]}` |
 | Aylık aidat tanımı | GET / PUT `/api/members/{id}/monthly-fee` | MemberService.GetMonthlyFee / UpdateMonthlyFee | `{"memberId":1,"monthlyFee":1800,"currency":"TRY"}` |
 | Dönem ödeme durumu | GET / PUT `/api/members/{id}/dues/{period}` | MemberService.GetDue / UpdateDue | `{"memberId":1,"period":"2026-12","amount":1800,"isPaid":true,"isRecorded":true,"currency":"TRY"}` |
 
@@ -124,6 +124,41 @@ kayıtlarıdır, belirli bir oturuma katılım listesi değildir. Yeni üyenin a
 henüz kaydedilmediyse GET, aylık tutarı öneri olarak `isPaid:false` ve
 `isRecorded:false` ile döndürür. Dönem PUT işlemi tutarı ve ödeme durumunu
 kaydeder. Sonraki aylık ücret değişiklikleri kayıtlı dönemleri değiştirmez.
+
+## Ek geliştirmeler: ekleme, silme ve ad doğrulaması
+
+Öğrenci geliştirmesi. Ders için verilen uç noktalara şunlar eklendi: "ekleme varsa silme de olsun".
+Mevcut uç noktaların davranışı değişmedi.
+
+| Ekran işlemi | Metot ve adres | Gövde (payload) | Başarılı yanıt |
+|---|---|---|---|
+| Salon ekle | `POST /api/rooms` | `{ "name": "Salon 4" }` | 201 Created + `{ id, name }` |
+| Salon sil | `DELETE /api/rooms/{id}` | yok | 204 No Content |
+| Eğitmen ekle | `POST /api/trainers` | `{ "name": "Elif", "hourlyFee": 600 }` | 201 Created + `{ id, name }` |
+| Eğitmen sil | `DELETE /api/trainers/{id}` | yok | 204 No Content |
+| Ders türü ekle | `POST /api/lesson-types` | `{ "name": "Hatha Yoga" }` | 201 Created + `{ id, name }` |
+| Ders türü sil | `DELETE /api/lesson-types/{id}` | yok | 204 No Content |
+| Üye sil | `DELETE /api/members/{id}` | yok | 204 No Content |
+| Oturum sil | `DELETE /api/sessions/{id}` | yok | 204 No Content |
+
+Kurallar ve hata kodları:
+
+- **400 Bad Request:** Kişi adı (üye, eğitmen) yalnızca harf içerebilir; rakam ve özel karakter reddedilir.
+  Salon ve ders türü adında harf ve rakam serbesttir (`Salon 1`) ama en az bir harf olmalıdır.
+  Adlar 2-100 karakterdir. Ücret 0-1000000 arası, en fazla iki ondalık basamaklıdır.
+- **404 Not Found:** Silinecek veya okunacak kayıt yok.
+- **409 Conflict:** Aynı isimde kayıt var (büyük/küçük harf fark etmez) ya da silinmek istenen kayıt kullanımda:
+  oturumu olan salon, eğitmen veya ders türü ile üyesi olan ders türü silinemez; önce oturumlar silinmelidir.
+- Üye silinince üyenin ders kayıtları ve aidat kayıtları da silinir.
+- CORS artık `DELETE` metoduna da izin verir. Render public demosunda yeni uç noktalar kapalıdır (yalnızca iki GET açık).
+- PostgreSQL kullanıyorsanız `01_schema.sql` ve `02_seed.sql`'den sonra bir kez `database/03_catalog_write.sql`
+  dosyasını yönetici rolüyle çalıştırın (silme ve ekleme yetkilerini verir).
+
+Örnek veri adları stüdyonun gerçek içeriğine çevrildi (yapı, sayı ve kimlikler aynı): salonlar `Reformer Salonu`, `Denge Salonu`, `Hareket Salonu`; eğitmenler `Ece`, `Deniz`, `Mert`, `İpek`; ders türleri `Reformer Pilates`, `Denge & Core`, `Hareket & Mobilite`. Bu adlar `MockStudioRepository.cs`, `database/02_seed.sql`, `scripts/verify-api.ps1` ve bu README'de birlikte güncellendi. Daha önce PostgreSQL'e `02_seed.sql` ile yüklediyseniz eski adlar kalır (`ON CONFLICT DO NOTHING`); yeni adları görmek için tabloları silip `01` ve `02`'yi yeniden çalıştırın.
+
+Değişen dosyalar: `Controllers/` (Rooms, Trainers, LessonTypes, Members, Sessions, ApiExceptionFilter),
+`DTOs/CatalogDtos.cs`, `Services/` (CatalogService, MemberService, SessionService, InputRules, ConflictException),
+`Repositories/` (IStudioRepository, MockStudioRepository, PostgresStudioRepository), `Program.cs`, `database/02_seed.sql`, `database/03_catalog_write.sql`, `scripts/verify-api.ps1`.
 
 ## React bağlantısı
 
@@ -290,7 +325,7 @@ curl https://<servis-adiniz>.onrender.com/api/dashboard/summary
 curl https://<servis-adiniz>.onrender.com/api/sessions/today
 ```
 
-İlk yanıt `{"rooms":3,"members":12,"trainers":4}` olmalı; ikinci yanıtta
+İlk yanıt `{"rooms":3,"members":16,"trainers":4}` olmalı; ikinci yanıtta
 `id,time,lesson,room,trainer` alanları görülmeli. `/api/members` ise 404 dönmeli.
 Bu teslim sırasında Render deploy veya canlı Supabase değişikliği yapılmadı.
 

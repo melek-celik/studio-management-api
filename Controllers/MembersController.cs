@@ -68,4 +68,11 @@ public class MembersController(MemberService service) : ControllerBase
     {
         return Ok(service.UpdateDue(id, period, request));
     }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        service.Delete(id);
+        return NoContent();
+    }
 }

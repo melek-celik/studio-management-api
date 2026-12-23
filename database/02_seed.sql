@@ -1,10 +1,10 @@
 -- Yalnızca sentetik örnek veri. SQL Editor'da yönetici olarak, 01_schema.sql sonrası çalıştırın.
 -- Tekrar çalıştırmak mevcut kayıtları güncellemez/silmez ve tarihlerini kaydırmaz.
 BEGIN;
-INSERT INTO studio.rooms (id, name) VALUES (1, 'Salon 1'), (2, 'Salon 2'), (3, 'Salon 3') ON CONFLICT DO NOTHING;
+INSERT INTO studio.rooms (id, name) VALUES (1, 'Reformer Salonu'), (2, 'Denge Salonu'), (3, 'Hareket Salonu') ON CONFLICT DO NOTHING;
 INSERT INTO studio.trainers (id, name, hourly_fee) VALUES
-    (1, 'Ece', 600), (2, 'Deniz', 550), (3, 'Ada', 650), (4, 'Can', 500) ON CONFLICT DO NOTHING;
-INSERT INTO studio.lesson_types (id, name) VALUES (1, 'Reformer'), (2, 'Mat Pilates'), (3, 'Yoga') ON CONFLICT DO NOTHING;
+    (1, 'Ece', 600), (2, 'Deniz', 550), (3, 'Mert', 650), (4, 'İpek', 500) ON CONFLICT DO NOTHING;
+INSERT INTO studio.lesson_types (id, name) VALUES (1, 'Reformer Pilates'), (2, 'Denge & Core'), (3, 'Hareket & Mobilite') ON CONFLICT DO NOTHING;
 INSERT INTO studio.members (id, name, monthly_fee)
     SELECT id, 'Örnek Üye ' || lpad(id::text, 2, '0'), 1800 FROM generate_series(1, 12) AS id ON CONFLICT DO NOTHING;
 INSERT INTO studio.enrollments (member_id, lesson_type_id)
